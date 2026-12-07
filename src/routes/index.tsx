@@ -24,15 +24,15 @@ export const Route = createFileRoute("/")({
 const bouquets = [
   {
     id: 1, name: "Утренний сад", type: "peony" as const, desc: "Пионовидные розы Остина в нежно-розовых тонах", price: 7900,
-    photo: blushPeony, alt: "Флорист держит букет нежно-розовых пионовидных роз с эвкалиптом в молочно-белой упаковке", focus: "46% 50%",
+    photo: blushPeony, alt: "Флорист держит букет нежно-розовых пионовидных роз с эвкалиптом в молочно-белой упаковке", focus: "46% 50%", zoom: 1,
   },
   {
     id: 2, name: "Вечная классика", type: "classic" as const, desc: "Голландские красные розы Эксплорер, 25 стеблей", price: 6500,
-    photo: redClassic, alt: "Букет классических красных роз в крафтовой упаковке с бордовой лентой", focus: "50% 60%",
+    photo: redClassic, alt: "Букет классических красных роз в крафтовой упаковке с бордовой лентой", focus: "50% 48%", zoom: 1.15,
   },
   {
     id: 3, name: "Шёпот пудры", type: "peony" as const, desc: "Кремовые и пудровые пионовидные розы с эвкалиптом", price: 9400,
-    photo: powderPeony, alt: "Букет кремовых и пудровых пионовидных роз с эвкалиптом в белой полупрозрачной бумаге", focus: "50% 59%",
+    photo: powderPeony, alt: "Букет кремовых и пудровых пионовидных роз с эвкалиптом в белой полупрозрачной бумаге", focus: "50% 59%", zoom: 1,
   },
 ];
 
@@ -140,13 +140,15 @@ function Index() {
           {shown.map((b) => (
             <article key={b.id} className="group animate-rise overflow-hidden rounded-3xl bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
               <div className="aspect-[3/4] overflow-hidden bg-muted">
-                <img
-                  src={b.photo.url}
-                  alt={b.alt}
-                  loading="lazy"
-                  style={{ objectPosition: b.focus }}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                />
+                <div className="h-full w-full transition duration-700 group-hover:scale-[1.04]">
+                  <img
+                    src={b.photo.url}
+                    alt={b.alt}
+                    loading="lazy"
+                    style={{ objectPosition: b.focus, transform: `scale(${b.zoom})`, transformOrigin: b.focus }}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
               <div className="p-6">
                 <span className="text-xs uppercase tracking-widest text-accent">{b.type === "peony" ? "Пионовидные" : "Классика"}</span>
