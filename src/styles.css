@@ -164,6 +164,12 @@
 @keyframes sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @utility animate-rise { animation: rise 0.8s cubic-bezier(.2,.7,.2,1) both; }
 @utility animate-sway { animation: sway 6s ease-in-out infinite; }
+@utility shadow-bouquet {
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 8%, transparent),
+    0 14px 28px -14px color-mix(in oklab, var(--primary) 32%, transparent),
+    0 46px 80px -34px color-mix(in oklab, var(--foreground) 26%, transparent);
+}
 @utility reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; &.is-visible { opacity: 1; transform: none; } }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

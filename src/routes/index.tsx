@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import heroBouquet from "@/assets/hero_bouquet.jpg.asset.json";
+import heroFlorist from "@/assets/hero_florist.png.asset.json";
 
 type Filter = "all" | "peony" | "classic";
 
@@ -106,17 +106,17 @@ function Index() {
           <div className="relative mx-auto w-full max-w-[17rem] animate-rise [animation-delay:.2s] md:max-w-md">
             <div className="absolute -right-5 -bottom-5 -z-10 h-40 w-40 rounded-[2.5rem] bg-secondary/70" aria-hidden="true" />
             <div className="absolute -left-4 -top-4 -z-10 h-24 w-24 rounded-full bg-blush/70 blur-xl" aria-hidden="true" />
-            <figure className="relative aspect-square rounded-[2.25rem] border border-border/80 bg-card p-3 shadow-2xl shadow-primary/15">
-              <div className="absolute inset-3 overflow-hidden rounded-[1.85rem] ring-1 ring-inset ring-white/40">
+            <figure className="relative aspect-square rounded-[2.5rem] bg-card p-3 ring-1 ring-white/80 shadow-bouquet">
+              <div className="absolute inset-3 overflow-hidden rounded-[2rem] ring-1 ring-inset ring-white/60">
                 <img
-                  src={heroBouquet.url}
-                  alt="Букет пионовидных роз в крафтовой упаковке"
-                  width={1024}
-                  height={1024}
+                  src={heroFlorist.url}
+                  alt="Флорист держит букет пионовидных роз с эвкалиптом"
+                  width={200}
+                  height={200}
                   className="h-full w-full object-cover"
                 />
               </div>
-              <figcaption className="sr-only">Авторский букет пионовидных роз</figcaption>
+              <figcaption className="sr-only">Флорист с авторским букетом пионовидных роз</figcaption>
             </figure>
           </div>
         </div>
