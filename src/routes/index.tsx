@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import heroBouquet from "@/assets/hero_bouquet_hd.jpg.asset.json";
+import blushPeony from "@/assets/bouquet_peony_blush.jpg.asset.json";
+import redClassic from "@/assets/bouquet_red_classic.jpg.asset.json";
+import powderPeony from "@/assets/bouquet_powder_peony.jpg.asset.json";
 
 type Filter = "all" | "peony" | "classic";
 
@@ -19,9 +22,18 @@ export const Route = createFileRoute("/")({
 });
 
 const bouquets = [
-  { id: 1, name: "Утренний сад", type: "peony" as const, desc: "Пионовидные розы Остина в нежно-розовых тонах", price: 7900, tones: ["var(--blush)", "var(--primary)", "var(--card)"] },
-  { id: 2, name: "Вечная классика", type: "classic" as const, desc: "Голландские красные розы Эксплорер, 25 стеблей", price: 6500, tones: ["var(--blush)", "var(--primary)", "var(--muted)"] },
-  { id: 3, name: "Шёпот пудры", type: "peony" as const, desc: "Кремовые и пудровые пионовидные розы с эвкалиптом", price: 9400, tones: ["var(--muted)", "var(--blush)", "var(--secondary)"] },
+  {
+    id: 1, name: "Утренний сад", type: "peony" as const, desc: "Пионовидные розы Остина в нежно-розовых тонах", price: 7900,
+    photo: blushPeony, alt: "Флорист держит букет нежно-розовых пионовидных роз с эвкалиптом в молочно-белой упаковке", focus: "46% 50%",
+  },
+  {
+    id: 2, name: "Вечная классика", type: "classic" as const, desc: "Голландские красные розы Эксплорер, 25 стеблей", price: 6500,
+    photo: redClassic, alt: "Букет классических красных роз в крафтовой упаковке с бордовой лентой", focus: "50% 60%",
+  },
+  {
+    id: 3, name: "Шёпот пудры", type: "peony" as const, desc: "Кремовые и пудровые пионовидные розы с эвкалиптом", price: 9400,
+    photo: powderPeony, alt: "Букет кремовых и пудровых пионовидных роз с эвкалиптом в белой полупрозрачной бумаге", focus: "50% 59%",
+  },
 ];
 
 const filters: { key: Filter; label: string }[] = [
@@ -50,22 +62,6 @@ function useReveal() {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
-}
-
-function Rose({ tones, className = "" }: { tones: string[]; className?: string }) {
-  return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
-      <path d="M100 120 Q96 170 100 198" stroke="var(--accent)" strokeWidth="4" fill="none" />
-      <ellipse cx="78" cy="160" rx="18" ry="8" fill="var(--accent)" transform="rotate(-30 78 160)" />
-      <ellipse cx="122" cy="150" rx="18" ry="8" fill="var(--secondary-foreground)" opacity=".6" transform="rotate(30 122 150)" />
-      {[0, 60, 120, 180, 240, 300].map((r) => (
-        <ellipse key={r} cx="100" cy="72" rx="34" ry="44" fill={tones[0]} opacity=".85" transform={`rotate(${r} 100 90)`} />
-      ))}
-      <circle cx="100" cy="90" r="38" fill={tones[1]} />
-      <path d="M80 90 Q100 60 120 90 Q100 110 80 90Z" fill={tones[2]} opacity=".7" />
-      <circle cx="100" cy="88" r="10" fill={tones[0]} />
-    </svg>
-  );
 }
 
 function Index() {
@@ -143,8 +139,14 @@ function Index() {
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((b) => (
             <article key={b.id} className="group animate-rise overflow-hidden rounded-3xl bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-              <div className="bg-muted p-8">
-                <Rose tones={b.tones} className="mx-auto h-48 w-48 transition duration-500 group-hover:scale-105" />
+              <div className="aspect-[3/4] overflow-hidden bg-muted">
+                <img
+                  src={b.photo.url}
+                  alt={b.alt}
+                  loading="lazy"
+                  style={{ objectPosition: b.focus }}
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                />
               </div>
               <div className="p-6">
                 <span className="text-xs uppercase tracking-widest text-accent">{b.type === "peony" ? "Пионовидные" : "Классика"}</span>
