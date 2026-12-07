@@ -90,7 +90,7 @@ function Index() {
       </header>
 
       <section id="top" className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:grid-cols-2 md:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 md:grid-cols-2 md:gap-10 md:py-28">
           <div className="animate-rise">
             <p className="mb-5 text-xs uppercase tracking-[0.3em] text-accent">Бутик-студия · Москва</p>
             <h1 className="font-serif text-5xl leading-[1.05] font-medium md:text-7xl">
@@ -103,7 +103,7 @@ function Index() {
               Подобрать букет
             </a>
           </div>
-          <div className="relative mx-auto w-full max-w-md animate-rise [animation-delay:.2s]">
+          <div className="relative mx-auto w-full max-w-[17rem] animate-rise [animation-delay:.2s] md:max-w-md">
             <div className="absolute -right-5 -bottom-5 -z-10 h-40 w-40 rounded-[2.5rem] bg-secondary/70" aria-hidden="true" />
             <div className="absolute -left-4 -top-4 -z-10 h-24 w-24 rounded-full bg-blush/70 blur-xl" aria-hidden="true" />
             <figure className="relative aspect-square rounded-[2.25rem] border border-border/80 bg-card p-3 shadow-2xl shadow-primary/15">
