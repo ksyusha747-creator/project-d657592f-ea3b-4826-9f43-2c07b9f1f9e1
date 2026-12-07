@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import heroFlorist from "@/assets/hero_florist.png.asset.json";
+import heroBouquet from "@/assets/hero_bouquet_hd.jpg.asset.json";
 
 type Filter = "all" | "peony" | "classic";
 
@@ -109,10 +109,10 @@ function Index() {
             <figure className="relative aspect-square rounded-[2.5rem] bg-card p-3 ring-1 ring-white/80 shadow-bouquet">
               <div className="absolute inset-3 overflow-hidden rounded-[2rem] ring-1 ring-inset ring-white/60">
                 <img
-                  src={heroFlorist.url}
-                  alt="Флорист держит букет пионовидных роз с эвкалиптом"
-                  width={200}
-                  height={200}
+                  src={heroBouquet.url}
+                  alt="Флорист в льняном фартуке держит букет пионовидных роз с эвкалиптом"
+                  width={1024}
+                  height={1024}
                   className="h-full w-full object-cover"
                 />
               </div>
