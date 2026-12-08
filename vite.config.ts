@@ -17,8 +17,11 @@ const isLovableSandbox =
 export default defineConfig({
   // GitHub Pages serves the site from a project subpath (https://<user>.github.io/<repo>/),
   // so asset URLs have to stay relative to the HTML document instead of rooted at "/".
+  // The GitHub Pages workflow sets PAGES_BASE to "/<repo>/": TanStack Start derives the
+  // router basepath from this base, so in-app routes resolve under the repo subpath too.
+  // Without it the build falls back to document-relative asset URLs.
   vite: {
-    base: "./",
+    base: process.env["PAGES_BASE"] || "./",
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

@@ -30,6 +30,10 @@ jobs:
       # Renders every route to HTML and makes the asset URLs relative, so the result is a
       # plain static site that Pages can serve from a project subpath.
       - run: bun run build:pages
+        env:
+          # Project sites live at https://<user>.github.io/<repo>/; the router and asset URLs
+          # are built for that subpath. For a <user>.github.io repo or a custom domain use "/".
+          PAGES_BASE: /${{ github.event.repository.name }}/
       - run: touch .output/public/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
