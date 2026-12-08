@@ -4,6 +4,7 @@ import heroBouquet from "@/assets/hero_bouquet_hd.jpg.asset.json";
 import blushPeony from "@/assets/bouquet_peony_blush.jpg.asset.json";
 import redClassic from "@/assets/bouquet_red_classic.jpg.asset.json";
 import powderPeony from "@/assets/bouquet_powder_peony.jpg.asset.json";
+import { BOUQUET_COUNTS, PACKS, ROSE_TYPES, bouquetTotal, type PackKey, type RoseKey } from "@/lib/bouquet-price";
 
 type Filter = "all" | "peony" | "classic";
 
@@ -42,14 +43,6 @@ const filters: { key: Filter; label: string }[] = [
   { key: "classic", label: "Классика" },
 ];
 
-const PRICE_PER_ROSE = 220;
-const counts = [15, 25, 51];
-const packs = [
-  { key: "kraft", label: "Крафт", price: 300 },
-  { key: "ribbon", label: "Лента", price: 150 },
-  { key: "box", label: "Шляпная коробка", price: 1500 },
-];
-
 const rub = (n: number) => n.toLocaleString("ru-RU") + " ₽";
 
 function useReveal() {
@@ -68,9 +61,12 @@ function Index() {
   useReveal();
   const { filter = "all" } = Route.useSearch();
   const shown = useMemo(() => bouquets.filter((b) => filter === "all" || b.type === filter), [filter]);
+  const [rose, setRose] = useState<RoseKey>("classic");
   const [count, setCount] = useState(25);
-  const [pack, setPack] = useState("kraft");
-  const total = count * PRICE_PER_ROSE + (packs.find((p) => p.key === pack)?.price ?? 0);
+  const [pack, setPack] = useState<PackKey>("kraft");
+  const [cardOpen, setCardOpen] = useState(false);
+  const [cardText, setCardText] = useState("");
+  const total = bouquetTotal({ rose, count, pack, withCard: cardOpen });
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -167,11 +163,20 @@ function Index() {
       <section id="calc" className="bg-secondary/50 py-20">
         <div className="reveal mx-auto max-w-3xl px-5">
           <h2 className="text-center font-serif text-4xl md:text-5xl">Соберите свой букет</h2>
-          <p className="mt-3 text-center text-muted-foreground">Выберите количество роз и упаковку — стоимость рассчитается сразу.</p>
+          <p className="mt-3 text-center text-muted-foreground">Выберите сорт роз, количество и упаковку — стоимость рассчитается сразу.</p>
           <div className="mt-10 rounded-3xl bg-card p-6 shadow-sm md:p-10">
-            <p className="mb-3 text-sm font-medium">Количество роз</p>
+            <p className="mb-3 text-sm font-medium">Сорт роз</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {ROSE_TYPES.map((r) => (
+                <button key={r.key} onClick={() => setRose(r.key)} className={`rounded-2xl border px-4 py-4 text-left transition ${rose === r.key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
+                  <span className="block font-medium">{r.label}</span>
+                  <span className="text-sm opacity-75">{rub(r.price)} за шт.</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-8 mb-3 text-sm font-medium">Количество роз</p>
             <div className="grid grid-cols-3 gap-3">
-              {counts.map((c) => (
+              {BOUQUET_COUNTS.map((c) => (
                 <button key={c} onClick={() => setCount(c)} className={`rounded-2xl border py-4 font-serif text-2xl transition ${count === c ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
                   {c}
                 </button>
@@ -179,14 +184,49 @@ function Index() {
             </div>
             <p className="mt-8 mb-3 text-sm font-medium">Упаковка</p>
             <div className="grid gap-3 sm:grid-cols-3">
-              {packs.map((p) => (
-                <button key={p.key} onClick={() => setPack(p.key)} className={`rounded-2xl border px-4 py-4 text-left transition ${pack === p.key ? "border-accent bg-accent text-accent-foreground" : "border-border hover:border-accent"}`}>
+              {PACKS.map((p) => (
+                <button key={p.key} onClick={() => setPack(p.key)} className={`rounded-2xl border px-4 py-4 text-left transition ${pack === p.key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
                   <span className="block font-medium">{p.label}</span>
                   <span className="text-sm opacity-75">+{rub(p.price)}</span>
                 </button>
               ))}
             </div>
-            <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
+            <div className="mt-10 border-t border-border pt-6">
+              <label className="flex cursor-pointer items-start gap-3 select-none">
+                <input
+                  type="checkbox"
+                  checked={cardOpen}
+                  onChange={(e) => {
+                    setCardOpen(e.target.checked);
+                    if (!e.target.checked) setCardText("");
+                  }}
+                  className="peer sr-only"
+                />
+                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition peer-focus-visible:ring-2 peer-focus-visible:ring-ring ${cardOpen ? "border-primary bg-primary" : "border-border bg-background"}`}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`h-3.5 w-3.5 text-primary-foreground transition-opacity duration-200 ${cardOpen ? "opacity-100" : "opacity-0"}`}>
+                    <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                  </svg>
+                </span>
+                <span className="text-sm">Добавить бесплатную открытку с пожеланием</span>
+              </label>
+              {cardOpen && (
+                <div className="mt-4 animate-rise">
+                  <label htmlFor="card-text" className="mb-2 block text-sm font-medium">Текст открытки</label>
+                  <textarea
+                    id="card-text"
+                    value={cardText}
+                    onChange={(e) => setCardText(e.target.value)}
+                    maxLength={200}
+                    rows={3}
+                    placeholder="Например: С днём рождения! Пусть каждый день будет в цвету."
+                    className="w-full resize-none rounded-2xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/30"
+                  />
+                  <p className="mt-1 text-right text-xs text-muted-foreground">{cardText.length}/200</p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
               <div>
                 <p className="text-sm text-muted-foreground">Итого</p>
                 <p key={total} className="animate-rise font-serif text-4xl font-semibold">{rub(total)}</p>
