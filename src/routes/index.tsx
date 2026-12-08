@@ -2,10 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock3, MapPin, Phone } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import heroBouquet from "@/assets/hero_bouquet_hd.jpg.asset.json";
+import hero512 from "@/assets/hero_bouquet_512.webp.asset.json";
+import hero896 from "@/assets/hero_bouquet_896.webp.asset.json";
 import blushPeony from "@/assets/bouquet_peony_blush.jpg.asset.json";
+import blush360 from "@/assets/bouquet_peony_blush_360.webp.asset.json";
+import blush512 from "@/assets/bouquet_peony_blush_512.webp.asset.json";
 import redClassic from "@/assets/bouquet_red_classic.jpg.asset.json";
+import red360 from "@/assets/bouquet_red_classic_360.webp.asset.json";
+import red509 from "@/assets/bouquet_red_classic_509.webp.asset.json";
 import powderPeony from "@/assets/bouquet_powder_peony.jpg.asset.json";
+import powder360 from "@/assets/bouquet_powder_peony_360.webp.asset.json";
+import powder510 from "@/assets/bouquet_powder_peony_510.webp.asset.json";
 import { BouquetOrderDialog } from "@/components/bouquet-order-dialog";
+import { OptimizedImage, type ImageSource } from "@/components/optimized-image";
 import { BOUQUET_COUNTS, PACKS, ROSE_TYPES, bouquetTotal, type PackKey, type RoseKey } from "@/lib/bouquet-price";
 import { STUDIO } from "@/lib/studio";
 
@@ -29,18 +38,48 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const bouquets = [
+type Bouquet = {
+  id: number;
+  name: string;
+  type: "peony" | "classic";
+  desc: string;
+  price: number;
+  photo: { url: string };
+  alt: string;
+  focus: string;
+  zoom: number;
+  natural: readonly [number, number];
+  webp: ImageSource[];
+};
+
+/** The hero photo is shown at 250px wide on phones and 430px on desktop. */
+const HERO_SIZES = "(max-width: 767px) 250px, 430px";
+const HERO_WEBP: ImageSource[] = [
+  { url: hero512.url, width: 512 },
+  { url: hero896.url, width: 896 },
+];
+
+/** Catalog cards: full width on phones, half width on tablets, a third on desktop. */
+const CATALOG_SIZES = "(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 380px";
+
+const bouquets: Bouquet[] = [
   {
-    id: 1, name: "Утренний сад", type: "peony" as const, desc: "Пионовидные розы Остина в нежно-розовых тонах", price: 7900,
+    id: 1, name: "Утренний сад", type: "peony", desc: "Пионовидные розы Остина в нежно-розовых тонах", price: 7900,
     photo: blushPeony, alt: "Флорист держит букет нежно-розовых пионовидных роз с эвкалиптом в молочно-белой упаковке", focus: "46% 50%", zoom: 1,
+    natural: [1024, 1024] as const,
+    webp: [{ url: blush360.url, width: 360 }, { url: blush512.url, width: 512 }],
   },
   {
-    id: 2, name: "Вечная классика", type: "classic" as const, desc: "Голландские красные розы Эксплорер, 25 стеблей", price: 6500,
+    id: 2, name: "Вечная классика", type: "classic", desc: "Голландские красные розы Эксплорер, 25 стеблей", price: 6500,
     photo: redClassic, alt: "Букет классических красных роз в крафтовой упаковке с бордовой лентой", focus: "50% 48%", zoom: 1.15,
+    natural: [509, 1024] as const,
+    webp: [{ url: red360.url, width: 360 }, { url: red509.url, width: 509 }],
   },
   {
-    id: 3, name: "Шёпот пудры", type: "peony" as const, desc: "Кремовые и пудровые пионовидные розы с эвкалиптом", price: 9400,
+    id: 3, name: "Шёпот пудры", type: "peony", desc: "Кремовые и пудровые пионовидные розы с эвкалиптом", price: 9400,
     photo: powderPeony, alt: "Букет кремовых и пудровых пионовидных роз с эвкалиптом в белой полупрозрачной бумаге", focus: "50% 59%", zoom: 1,
+    natural: [510, 1024] as const,
+    webp: [{ url: powder360.url, width: 360 }, { url: powder510.url, width: 510 }],
   },
 ];
 
@@ -108,11 +147,15 @@ function Index() {
             <div className="absolute -left-4 -top-4 -z-10 h-24 w-24 rounded-full bg-blush/70 blur-xl" aria-hidden="true" />
             <figure className="relative aspect-square rounded-[2.5rem] bg-card p-3 ring-1 ring-white/80 shadow-bouquet">
               <div className="absolute inset-3 overflow-hidden rounded-[2rem] ring-1 ring-inset ring-white/60">
-                <img
+                <OptimizedImage
                   src={heroBouquet.url}
+                  webp={HERO_WEBP}
+                  sizes={HERO_SIZES}
                   alt="Флорист в льняном фартуке держит букет пионовидных роз с эвкалиптом"
                   width={1024}
                   height={1024}
+                  loading="eager"
+                  fetchPriority="high"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -145,9 +188,13 @@ function Index() {
             <article key={b.id} className="group animate-rise overflow-hidden rounded-3xl bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
               <div className="aspect-[3/4] overflow-hidden bg-muted">
                 <div className="h-full w-full transition duration-700 group-hover:scale-[1.04]">
-                  <img
+                  <OptimizedImage
                     src={b.photo.url}
+                    webp={b.webp}
+                    sizes={CATALOG_SIZES}
                     alt={b.alt}
+                    width={b.natural[0]}
+                    height={b.natural[1]}
                     loading="lazy"
                     style={{ objectPosition: b.focus, transform: `scale(${b.zoom})`, transformOrigin: b.focus }}
                     className="h-full w-full object-cover"
