@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Keep bouquet pricing (per-stem prices, counts, packaging surcharges, greeting-card cost) in `src/lib/bouquet-price.ts` and assert it in `src/test/bouquet-price.test.ts`, so a price change happens in one place and stays covered.
