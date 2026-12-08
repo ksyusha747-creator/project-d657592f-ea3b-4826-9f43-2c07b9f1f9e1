@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Clock3, MapPin, Phone } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import heroBouquet from "@/assets/hero_bouquet_hd.jpg.asset.json";
 import blushPeony from "@/assets/bouquet_peony_blush.jpg.asset.json";
 import redClassic from "@/assets/bouquet_red_classic.jpg.asset.json";
 import powderPeony from "@/assets/bouquet_powder_peony.jpg.asset.json";
+import { BouquetOrderDialog } from "@/components/bouquet-order-dialog";
 import { BOUQUET_COUNTS, PACKS, ROSE_TYPES, bouquetTotal, type PackKey, type RoseKey } from "@/lib/bouquet-price";
+import { STUDIO } from "@/lib/studio";
 
 type Filter = "all" | "peony" | "classic";
 
@@ -17,6 +20,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Мастерская Роз — свежие розы с доставкой за 60 минут" },
       { name: "description", content: "Авторские букеты из роз: пионовидные и классические. Доставка за 60 минут." },
+      { property: "og:title", content: "Мастерская Роз — свежие розы с доставкой за 60 минут" },
+      { property: "og:description", content: "Авторские букеты из роз: пионовидные и классические. Доставка за 60 минут." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
@@ -66,6 +73,7 @@ function Index() {
   const [pack, setPack] = useState<PackKey>("kraft");
   const [cardOpen, setCardOpen] = useState(false);
   const [cardText, setCardText] = useState("");
+  const [orderOpen, setOrderOpen] = useState(false);
   const total = bouquetTotal({ rose, count, pack, withCard: cardOpen });
 
   return (
@@ -170,7 +178,7 @@ function Index() {
               {ROSE_TYPES.map((r) => (
                 <button key={r.key} onClick={() => setRose(r.key)} className={`rounded-2xl border px-4 py-4 text-left transition ${rose === r.key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
                   <span className="block font-medium">{r.label}</span>
-                  <span className="text-sm opacity-75">{rub(r.price)} за шт.</span>
+                  <span className={`text-sm ${rose === r.key ? "text-primary-foreground" : "text-muted-foreground"}`}>{rub(r.price)} за шт.</span>
                 </button>
               ))}
             </div>
@@ -187,7 +195,7 @@ function Index() {
               {PACKS.map((p) => (
                 <button key={p.key} onClick={() => setPack(p.key)} className={`rounded-2xl border px-4 py-4 text-left transition ${pack === p.key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>
                   <span className="block font-medium">{p.label}</span>
-                  <span className="text-sm opacity-75">+{rub(p.price)}</span>
+                  <span className={`text-sm ${pack === p.key ? "text-primary-foreground" : "text-muted-foreground"}`}>+{rub(p.price)}</span>
                 </button>
               ))}
             </div>
@@ -231,7 +239,7 @@ function Index() {
                 <p className="text-sm text-muted-foreground">Итого</p>
                 <p key={total} className="animate-rise font-serif text-4xl font-semibold">{rub(total)}</p>
               </div>
-              <a href="#contacts" className="rounded-full bg-primary px-8 py-4 font-medium text-primary-foreground transition hover:-translate-y-0.5">Заказать</a>
+              <button type="button" onClick={() => setOrderOpen(true)} aria-haspopup="dialog" className="rounded-full bg-primary px-8 py-4 font-medium text-primary-foreground transition hover:-translate-y-0.5">Заказать</button>
             </div>
           </div>
         </div>
@@ -248,7 +256,44 @@ function Index() {
         </div>
       </section>
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">© 2026 Мастерская Роз</footer>
+      <footer className="border-t border-border bg-card/60">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <a href="#top" className="font-serif text-2xl font-semibold text-foreground">Мастерская Роз</a>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">Свежие розы, авторские букеты и бережная доставка.</p>
+          </div>
+          <div className="text-sm">
+            <p className="mb-3 font-medium">Студия</p>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>{STUDIO.address}</span>
+            </div>
+            <div className="mt-3 flex items-center gap-2 text-muted-foreground">
+              <Clock3 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>{STUDIO.hours}</span>
+            </div>
+          </div>
+          <div className="text-sm">
+            <p className="mb-3 font-medium">Связаться с нами</p>
+            <a href={STUDIO.phoneHref} className="inline-flex items-center gap-2 text-muted-foreground transition hover:text-foreground">
+              <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              {STUDIO.phoneDisplay}
+            </a>
+          </div>
+        </div>
+        <div className="border-t border-border/70 px-5 py-5 text-center text-xs text-muted-foreground">© 2026 Мастерская Роз</div>
+      </footer>
+
+      <BouquetOrderDialog
+        open={orderOpen}
+        onOpenChange={setOrderOpen}
+        rose={rose}
+        count={count}
+        pack={pack}
+        withCard={cardOpen}
+        cardText={cardText}
+        total={total}
+      />
     </div>
   );
 }
