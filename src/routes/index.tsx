@@ -1,18 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock3, MapPin, Phone } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import heroBouquet from "@/assets/hero_bouquet_hd.jpg.asset.json";
-import hero512 from "@/assets/hero_bouquet_512.webp.asset.json";
-import hero896 from "@/assets/hero_bouquet_896.webp.asset.json";
-import blushPeony from "@/assets/bouquet_peony_blush.jpg.asset.json";
-import blush360 from "@/assets/bouquet_peony_blush_360.webp.asset.json";
-import blush512 from "@/assets/bouquet_peony_blush_512.webp.asset.json";
-import redClassic from "@/assets/bouquet_red_classic.jpg.asset.json";
-import red360 from "@/assets/bouquet_red_classic_360.webp.asset.json";
-import red509 from "@/assets/bouquet_red_classic_509.webp.asset.json";
-import powderPeony from "@/assets/bouquet_powder_peony.jpg.asset.json";
-import powder360 from "@/assets/bouquet_powder_peony_360.webp.asset.json";
-import powder510 from "@/assets/bouquet_powder_peony_510.webp.asset.json";
+import heroBouquet from "@/assets/hero_bouquet_hd.jpg";
+import hero512 from "@/assets/hero_bouquet_512.webp";
+import hero896 from "@/assets/hero_bouquet_896.webp";
+import blushPeony from "@/assets/bouquet_peony_blush.jpg";
+import blush360 from "@/assets/bouquet_peony_blush_360.webp";
+import blush512 from "@/assets/bouquet_peony_blush_512.webp";
+import redClassic from "@/assets/bouquet_red_classic.jpg";
+import red360 from "@/assets/bouquet_red_classic_360.webp";
+import red509 from "@/assets/bouquet_red_classic_509.webp";
+import powderPeony from "@/assets/bouquet_powder_peony.jpg";
+import powder360 from "@/assets/bouquet_powder_peony_360.webp";
+import powder510 from "@/assets/bouquet_powder_peony_510.webp";
 import { BouquetOrderDialog } from "@/components/bouquet-order-dialog";
 import { OptimizedImage, type ImageSource } from "@/components/optimized-image";
 import { BOUQUET_COUNTS, PACKS, ROSE_TYPES, bouquetTotal, type PackKey, type RoseKey } from "@/lib/bouquet-price";
@@ -44,7 +44,7 @@ type Bouquet = {
   type: "peony" | "classic";
   desc: string;
   price: number;
-  photo: { url: string };
+  photo: string;
   alt: string;
   focus: string;
   zoom: number;
@@ -55,8 +55,8 @@ type Bouquet = {
 /** The hero photo is shown at 250px wide on phones and 430px on desktop. */
 const HERO_SIZES = "(max-width: 767px) 250px, 430px";
 const HERO_WEBP: ImageSource[] = [
-  { url: hero512.url, width: 512 },
-  { url: hero896.url, width: 896 },
+  { url: hero512, width: 512 },
+  { url: hero896, width: 896 },
 ];
 
 /** Catalog cards: full width on phones, half width on tablets, a third on desktop. */
@@ -67,19 +67,19 @@ const bouquets: Bouquet[] = [
     id: 1, name: "Утренний сад", type: "peony", desc: "Пионовидные розы Остина в нежно-розовых тонах", price: 7900,
     photo: blushPeony, alt: "Флорист держит букет нежно-розовых пионовидных роз с эвкалиптом в молочно-белой упаковке", focus: "46% 50%", zoom: 1,
     natural: [1024, 1024] as const,
-    webp: [{ url: blush360.url, width: 360 }, { url: blush512.url, width: 512 }],
+    webp: [{ url: blush360, width: 360 }, { url: blush512, width: 512 }],
   },
   {
     id: 2, name: "Вечная классика", type: "classic", desc: "Голландские красные розы Эксплорер, 25 стеблей", price: 6500,
     photo: redClassic, alt: "Букет классических красных роз в крафтовой упаковке с бордовой лентой", focus: "50% 48%", zoom: 1.15,
     natural: [509, 1024] as const,
-    webp: [{ url: red360.url, width: 360 }, { url: red509.url, width: 509 }],
+    webp: [{ url: red360, width: 360 }, { url: red509, width: 509 }],
   },
   {
     id: 3, name: "Шёпот пудры", type: "peony", desc: "Кремовые и пудровые пионовидные розы с эвкалиптом", price: 9400,
     photo: powderPeony, alt: "Букет кремовых и пудровых пионовидных роз с эвкалиптом в белой полупрозрачной бумаге", focus: "50% 59%", zoom: 1,
     natural: [510, 1024] as const,
-    webp: [{ url: powder360.url, width: 360 }, { url: powder510.url, width: 510 }],
+    webp: [{ url: powder360, width: 360 }, { url: powder510, width: 510 }],
   },
 ];
 
@@ -148,7 +148,7 @@ function Index() {
             <figure className="relative aspect-square rounded-[2.5rem] bg-card p-3 ring-1 ring-white/80 shadow-bouquet">
               <div className="absolute inset-3 overflow-hidden rounded-[2rem] ring-1 ring-inset ring-white/60">
                 <OptimizedImage
-                  src={heroBouquet.url}
+                  src={heroBouquet}
                   webp={HERO_WEBP}
                   sizes={HERO_SIZES}
                   alt="Флорист в льняном фартуке держит букет пионовидных роз с эвкалиптом"
@@ -189,7 +189,7 @@ function Index() {
               <div className="aspect-[3/4] overflow-hidden bg-muted">
                 <div className="h-full w-full transition duration-700 group-hover:scale-[1.04]">
                   <OptimizedImage
-                    src={b.photo.url}
+                    src={b.photo}
                     webp={b.webp}
                     sizes={CATALOG_SIZES}
                     alt={b.alt}

@@ -1,0 +1,2 @@
+# Keeps GitHub Pages from running Jekyll on the built site: the Vite output is
+# served exactly as it is, including files whose names start with an underscore.

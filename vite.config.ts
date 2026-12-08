@@ -9,10 +9,24 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// The Lovable sandbox builds this project for its own hosting and pins the deploy target itself;
+// the GitHub Pages setup below must not interfere with it.
+const isLovableSandbox =
+  process.env["LOVABLE_SANDBOX"] === "1" || !!process.env["DEV_SERVER__PROJECT_PATH"];
+
 export default defineConfig({
+  // GitHub Pages serves the site from a project subpath (https://<user>.github.io/<repo>/),
+  // so asset URLs have to stay relative to the HTML document instead of rooted at "/".
+  vite: {
+    base: "./",
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // Outside the Lovable sandbox the build renders every route to HTML up front, so the
+    // result is a plain static site that GitHub Pages can serve without a server.
+    ...(!isLovableSandbox && { prerender: { enabled: true } }),
   },
+  ...(!isLovableSandbox && { nitro: { preset: "cloudflare-module" } }),
 });

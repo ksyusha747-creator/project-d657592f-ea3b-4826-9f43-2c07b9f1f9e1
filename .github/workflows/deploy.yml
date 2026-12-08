@@ -1,4 +1,3 @@
-yaml
 name: Deploy to GitHub Pages
 
 on:
@@ -11,19 +10,31 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20
-      - run: npm install
-      - run: npm run build
+          bun-version: latest
+
+      # Same dependency set as the local lockfile, so CI builds exactly what was tested.
+      - run: bun install --frozen-lockfile
+
+      # Renders every route to HTML and makes the asset URLs relative, so the result is a
+      # plain static site that Pages can serve from a project subpath.
+      - run: bun run build:pages
+      - run: touch .output/public/.nojekyll
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: .output/public
 
   deploy:
     needs: build
