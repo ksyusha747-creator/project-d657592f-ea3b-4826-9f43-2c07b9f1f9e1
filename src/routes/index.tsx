@@ -251,7 +251,7 @@ function Index() {
           <p className="mt-3 text-muted-foreground">Ответим за пару минут и поможем выбрать идеальный букет.</p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <a href="https://t.me/" target="_blank" rel="noreferrer" className="rounded-full bg-primary px-8 py-4 font-medium text-primary-foreground transition hover:-translate-y-0.5">Telegram</a>
-            <a href="https://wa.me/" target="_blank" rel="noreferrer" className="rounded-full bg-accent px-8 py-4 font-medium text-accent-foreground transition hover:-translate-y-0.5">WhatsApp</a>
+            <a href="https://max.ru/" target="_blank" rel="noreferrer" className="rounded-full bg-accent px-8 py-4 font-medium text-accent-foreground transition hover:-translate-y-0.5">MAX</a>
           </div>
         </div>
       </section>
